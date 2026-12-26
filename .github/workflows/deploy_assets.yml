@@ -1,0 +1,49 @@
+name: Deploy TTSwap V2 Assets to Development Server
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - "blockchains/**"
+      - "ttswap/**"
+      - ".github/workflows/deploy_assets.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-assets-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: doc-dev_machine
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Incremental sync assets to server
+        run: |
+          set -euo pipefail
+
+          KEY_FILE="/tmp/deploy_key.pem"
+          printf '%s\n' "${{ secrets.DEV_PRIVATE_KEY }}" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          SSH_OPTS="ssh -o StrictHostKeyChecking=no -i $KEY_FILE"
+          REMOTE="${{ secrets.DEV_SSH_USERNAME }}@${{ secrets.DEV_SERVER_IP }}"
+          ASSETS_BASE="/mydata/nginx/html/assets"
+
+          ssh -o StrictHostKeyChecking=no -i "$KEY_FILE" "$REMOTE" \
+            "mkdir -p ${ASSETS_BASE}/ttswap ${ASSETS_BASE}/blockchains"
+
+          rsync -az --delete \
+            --exclude='.DS_Store' \
+            -e "$SSH_OPTS" \
+            ttswap/ "${REMOTE}:${ASSETS_BASE}/ttswap/"
+
+          rsync -az --delete \
+            --exclude='.DS_Store' \
+            -e "$SSH_OPTS" \
+            blockchains/ "${REMOTE}:${ASSETS_BASE}/blockchains/"

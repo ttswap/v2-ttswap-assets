@@ -1,0 +1,11 @@
+{
+    "name": "Wrapped Ether",
+    "symbol": "WETH",
+    "type": "ERC20",
+    "decimals": 18,
+    "description": "Wrapped Ether (WETH) is an ERC20 token representing Ether 1:1 on Ethereum Sepolia testnet.",
+    "website": "https://weth.io/",
+    "explorer": "https://sepolia.etherscan.io/token/0x3f30cE1Dc31e58D96BA3d8a9ACac819811E6d3fF",
+    "status": "active",
+    "id": "0x3f30cE1Dc31e58D96BA3d8a9ACac819811E6d3fF"
+}
