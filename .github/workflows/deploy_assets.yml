@@ -16,7 +16,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: doc-dev_machine
+    environment: dev-machine
 
     steps:
       - name: Checkout repository
